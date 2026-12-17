@@ -1,3 +1,5 @@
+// TC: O(N) and SC: O(1)
+
 class Solution {
 public:
     string largestOddNumber(string num) {
