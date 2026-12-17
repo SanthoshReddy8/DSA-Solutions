@@ -27,7 +27,7 @@ Explanation: The sorted array will be [1, 4, 9].
 **Language:** C++  
 **Runtime:** 0.02 s  
 **Memory:** N/A  
-**Submitted:** 2026-12-17T08:51:36.969Z  
+**Submitted:** 2026-12-17T09:02:46.860Z  
 
 ```cpp
 /*
