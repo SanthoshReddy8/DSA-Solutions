@@ -36,3 +36,51 @@ class Solution {
         }
     }
 };
+
+
+/*
+ * Problem: Recursive Bubble Sort
+ *
+ * Intuition:
+ * Same adjacent-swap idea as iterative Bubble Sort: a single pass pushes the
+ * largest element among the first n elements to index n - 1. Instead of using
+ * an outer loop to repeat passes, we recursively sort the remaining prefix of
+ * size n - 1. If a pass makes no swaps, the array is already sorted.
+ *
+ * Approach:
+ * 1. Base case: if n <= 1, the array is trivially sorted, so return.
+ * 2. Run one pass for j from 0 to n - 2: if arr[j] > arr[j + 1], swap them and
+ *    set didSwap = true.
+ * 3. If !didSwap, return early since no swaps means the array is sorted.
+ * 4. Recursively call bubbleSortHelper(arr, n - 1) on the remaining elements.
+ *
+ * Complexity:
+ * - Time:  O(N^2) in the average and worst cases; O(N) in the best case
+ *          (already sorted array returns after the first pass).
+ * - Space: O(N) auxiliary space for the recursion call stack in the average
+ *          and worst cases (O(1) in the best case with early exit).
+ */
+
+class Solution {
+  private:
+    void bubbleSortHelper(vector<int>& arr, int n) {
+        if (n <= 1) return;
+
+        bool didSwap = false;
+        for (int j = 0; j < n - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                swap(arr[j], arr[j + 1]);
+                didSwap = true;
+            }
+        }
+
+        if (!didSwap) return;
+
+        bubbleSortHelper(arr, n - 1);
+    }
+
+  public:
+    void bubbleSort(vector<int>& arr) {
+        bubbleSortHelper(arr, arr.size());
+    }
+};
