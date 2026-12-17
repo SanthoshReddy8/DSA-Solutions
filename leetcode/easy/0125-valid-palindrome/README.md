@@ -50,73 +50,57 @@ Since an empty string reads the same forward and backward, it is a palindrome.
 ## Solution
 
 **Language:** C++  
-**Runtime:** 1 ms (beats 78.75%)  
-**Memory:** 9.8 MB (beats 74.08%)  
-**Submitted:** 2026-12-17T12:55:40.006Z  
+**Runtime:** 0 ms  
+**Memory:** 7.7 MB  
+**Submitted:** 2026-12-17T13:10:12.456Z  
 
 ```cpp
 /*
- * Problem: 125. Valid Palindrome (LeetCode)
+ * Problem: 242. Valid Anagram (LeetCode)
  *
- * Intuition (Two Pointers):
- * A straightforward solution filters out non-alphanumeric characters into a
- * new string, lowercases it, and checks if it equals its reverse—costing O(N)
- * extra space. Using two pointers moving inward from both ends validates the
- * string directly in-place with O(1) space.
+ * Intuition (Frequency Balance Array):
+ * Two strings are anagrams if they contain the exact same characters with the
+ * exact same frequencies, regardless of order.
  *
- * At each step:
- * - If `s[start]` is not alphanumeric, skip it and advance `start` (`continue`
- *   so we re-check the `start < end` boundary before reading again).
- * - If `s[end]` is not alphanumeric, skip it and decrement `end`.
- * - Once both pointers sit on alphanumeric characters, compare their
- *   lowercased versions. Any mismatch immediately rules out a palindrome.
+ * If their lengths differ, they cannot be anagrams. Once we know both strings
+ * have the same length, we don't need two separate frequency arrays (one for
+ * `s` and one for `t`) or sorting. A single fixed-size array of 26 counters
+ * tracks the net balance for each lowercase English letter ('a'–'z'):
+ * - Increment the bucket for each character seen in `s`.
+ * - Decrement the bucket for each character seen in `t`.
+ *
+ * If `s` and `t` are true anagrams, every increment is matched by an equal
+ * decrement, leaving all 26 counters at exactly 0. Any non-zero entry means
+ * at least one character appeared more often in one string than the other.
  *
  * Approach:
- * 1. Helper `isAlphaNum(char ch)`:
- *    - Return `true` if `ch` is a digit (`'0'`–`'9'`) or its lowercased value
- *      is a letter (`'a'`–`'z'`); otherwise return `false`.
- * 2. Main `isPalindrome(string s)`:
- *    - Initialize `start = 0` and `end = s.length() - 1`.
- *    - Loop while `start < end`:
- *      - If `!isAlphaNum(s[start])`, increment `start` and `continue`.
- *      - If `!isAlphaNum(s[end])`, decrement `end` and `continue`.
- *      - If `tolower(s[start]) != tolower(s[end])`, return `false`.
- *      - Move both pointers inward (`start++`, `end--`).
- *    - Return `true` if all valid pairs match.
+ * 1. If `s.size() != t.size()`, immediately return `false`.
+ * 2. Initialize a zero-filled array `freq[26]` to track character counts.
+ * 3. Loop `i` from 0 to `s.size() - 1`:
+ *    - Increment `freq[s[i] - 'a']`.
+ *    - Decrement `freq[t[i] - 'a']`.
+ * 4. Iterate through every `count` in `freq`:
+ *    - If any `count != 0`, return `false`.
+ * 5. Return `true`.
  *
  * Complexity:
- * - Time:  O(N), where N is the length of `s` (each character is inspected at
- *          most once as `start` and `end` converge).
- * - Space: O(1) auxiliary space (checked completely in-place with constant
- *          extra variables).
+ * - Time:  O(N), where N is the length of the strings (one linear pass over
+ *          both strings plus a constant 26-element scan).
+ * - Space: O(1) auxiliary space (fixed-size array of 26 integers regardless
+ *          of input size).
  */
 
 class Solution {
 public:
-    bool isAlphaNum(char ch) {
-        if ((ch >= '0' && ch <= '9') ||
-            (tolower(ch) >= 'a' && tolower(ch) <= 'z')) {
-            return true;
+    bool isAnagram(string s, string t) {
+        if (s.size() != t.size()) return false;
+        int freq[26] = {0};
+        for (int i = 0; i < s.size(); i++) {
+            freq[s[i] - 'a']++;
+            freq[t[i] - 'a']--;
         }
-        return false;
-    }
-
-    bool isPalindrome(string s) {
-        int start = 0, end = s.length() - 1;
-        while (start < end) {
-            if (!isAlphaNum(s[start])) {
-                start++;
-                continue;
-            }
-            if (!isAlphaNum(s[end])) {
-                end--;
-                continue;
-            }
-            if (tolower(s[start]) != tolower(s[end])) {
-                return false;
-            }
-            start++;
-            end--;
+        for (int count : freq) {
+            if (count != 0) return false;
         }
         return true;
     }
