@@ -1,82 +1,52 @@
 /*
- * Problem: Insertion Sort
+ * Problem: Quick Sort (Lomuto Partition)
  *
  * Intuition:
- * Build the sorted portion of the array one element at a time, just like
- * sorting playing cards in your hand. Take the next unsorted element (key)
- * and shift any larger elements in the sorted left portion one step to the
- * right to open up the correct spot for it.
+ * Use divide and conquer around a pivot. Pick the last element as the pivot,
+ * rearrange the subarray so every element <= pivot is on its left and every
+ * element > pivot is on its right, placing the pivot in its final sorted
+ * position. Then recursively sort the left and right subarrays.
  *
  * Approach:
- * 1. Iterate i from 1 to n - 1 (element at index 0 is trivially sorted).
- * 2. Store key = nums[i] and start j = i - 1 at the end of the sorted portion.
- * 3. While j >= 0 and nums[j] > key, shift nums[j] to nums[j + 1] and decrement j.
- * 4. Place key into its sorted position at nums[j + 1].
+ * 1. In quickSort(), if low <= high, partition arr[low..high] to place the
+ *    pivot at its final index (pivIdx).
+ * 2. Recursively call quickSort on the left half [low, pivIdx - 1] and the
+ *    right half [pivIdx + 1, high].
+ * 3. In partition(), pick pivot = arr[high] and initialize idx = low - 1 to
+ *    track the end of the region containing elements <= pivot.
+ * 4. Scan j from low to high - 1; whenever arr[j] <= pivot, increment idx and
+ *    swap arr[j] with arr[idx].
+ * 5. Increment idx once more and swap arr[high] with arr[idx] to drop the pivot
+ *    into place, then return idx.
  *
  * Complexity:
- * - Time:  O(N^2) in the average and worst cases (e.g., reverse-sorted array);
- *          O(N) in the best case (already sorted, inner while loop never runs).
- * - Space: O(1), sorted completely in-place.
+ * - Time:  O(N log N) in the best and average cases (balanced splits);
+ *          O(N^2) in the worst case (already sorted, reverse-sorted, or all
+ *          identical elements when always picking the last element as pivot).
+ * - Space: O(log N) in the best/average cases and O(N) in the worst case
+ *          for the recursion call stack (partitioning itself is in-place).
  */
 
 class Solution {
   public:
-    void insertionSort(vector<int>& nums) {
-        int n = nums.size();
-        for (int i = 1; i < n; i++) {
-            int key = nums[i];
-            int j = i - 1;
-            while (j >= 0 && nums[j] > key) {
-                nums[j + 1] = nums[j];
-                j--;
+    void quickSort(vector<int>& arr, int low, int high) {
+        if (low <= high) {
+            int pivIdx = partition(arr, low, high);
+            quickSort(arr, low, pivIdx - 1);
+            quickSort(arr, pivIdx + 1, high);
+        }
+    }
+
+    int partition(vector<int>& arr, int low, int high) {
+        int idx = low - 1, pivot = arr[high];
+        for (int j = low; j < high; j++) {
+            if (arr[j] <= pivot) {
+                idx++;
+                swap(arr[j], arr[idx]);
             }
-            nums[j + 1] = key;
         }
-    }
-};
-
-/*
- * Problem: Recursive Insertion Sort
- *
- * Intuition:
- * Same card-sorting idea as iterative Insertion Sort, framed recursively:
- * assume the first n - 1 elements can be sorted by a recursive call, then
- * insert the last element (at index n - 1) into its correct spot within that
- * already-sorted prefix.
- *
- * Approach:
- * 1. Base case: if n <= 1, the subarray has 0 or 1 element, so return.
- * 2. Recursively call insertionSortHelper(nums, n - 1) to sort the prefix.
- * 3. Store key = nums[n - 1] and set j = n - 2.
- * 4. While j >= 0 and nums[j] > key, shift nums[j] to nums[j + 1] and decrement j.
- * 5. Place key into its sorted position at nums[j + 1].
- *
- * Complexity:
- * - Time:  O(N^2) in the average and worst cases (e.g., reverse-sorted array);
- *          O(N) in the best case (already sorted, inner while loop never runs).
- * - Space: O(N) auxiliary space for the recursion call stack in all cases
- *          (reaches depth N before inserting elements on the way back up).
- */
-
-class Solution {
-  private:
-    void insertionSortHelper(vector<int>& nums, int n) {
-        if (n <= 1) return;
-
-        insertionSortHelper(nums, n - 1);
-
-        int key = nums[n - 1];
-        int j = n - 2;
-
-        while (j >= 0 && nums[j] > key) {
-            nums[j + 1] = nums[j];
-            j--;
-        }
-        nums[j + 1] = key;
-    }
-
-  public:
-    void insertionSort(vector<int>& nums) {
-        insertionSortHelper(nums, nums.size());
+        idx++;
+        swap(arr[high], arr[idx]);
+        return idx;
     }
 };
