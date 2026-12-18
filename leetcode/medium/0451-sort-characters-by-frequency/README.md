@@ -53,10 +53,32 @@ Note that 'A' and 'a' are treated as two different characters.
 
 **Language:** C++  
 **Runtime:** 1 ms (beats 96.91%)  
-**Memory:** 11.3 MB (beats 37.32%)  
-**Submitted:** 2026-12-18T05:45:55.965Z  
+**Memory:** 11.5 MB (beats 30.00%)  
+**Submitted:** 2026-12-18T05:58:21.542Z  
 
 ```cpp
+/*
+ * Problem: Sort Characters By Frequency (LeetCode 451)
+ *
+ * Intuition:
+ * - We need to group identical characters together and order them from
+ *   most frequent to least frequent.
+ * - Since standard ASCII characters range from 0 to 127, we can use a
+ *   fixed-size vector of 128 pairs {frequency, character} instead of a hash map.
+ * - Sorting this small fixed-size vector puts the highest-frequency characters
+ *   at the front, making it easy to rebuild the final string.
+ *
+ * Approach:
+ * 1. Initialize freq[128] with {0, (char)i} so every ASCII char tracks its count.
+ * 2. Traverse string `s` and increment the frequency for each character.
+ * 3. Sort `freq` by frequency descending (tie-break by ASCII ascending).
+ * 4. Append each character `p.first` times into `ans`, stopping when freq == 0.
+ *
+ * Complexity:
+ * - Time:  O(n)  [O(n) to count + O(128 log 128) constant sort + O(n) to build]
+ * - Space: O(1)  [auxiliary space is always size 128, excluding output string]
+ */
+
 class Solution {
 public:
     static bool comparator(pair<int,char>& a, pair<int,char>& b){
@@ -68,11 +90,9 @@ public:
     string frequencySort(string s) {
         int n = s.size();
         vector<pair<int,char>>freq(128);
-        for(int i=0; i<128;i++){
-            freq[i] = {0, (char)i};
-        }
-        for(char ch : s){
+        for (char ch : s) {
             freq[ch].first++;
+            freq[ch].second = ch;
         }
         sort(freq.begin(), freq.end(), comparator);
         string ans;
