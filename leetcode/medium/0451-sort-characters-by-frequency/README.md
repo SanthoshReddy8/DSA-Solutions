@@ -54,7 +54,7 @@ Note that 'A' and 'a' are treated as two different characters.
 **Language:** C++  
 **Runtime:** 1 ms (beats 96.91%)  
 **Memory:** 11.3 MB (beats 37.32%)  
-**Submitted:** 2026-12-18T05:33:05.927Z  
+**Submitted:** 2026-12-18T05:45:55.965Z  
 
 ```cpp
 class Solution {
@@ -76,9 +76,9 @@ public:
         }
         sort(freq.begin(), freq.end(), comparator);
         string ans;
-        for(auto& [count, ch] : freq){
-            if(count == 0) break;
-            ans.append(count, ch);
+        for(auto&p : freq){
+            if(p.first == 0) break;
+            ans.append(p.first, p.second);
         }
         return ans;
     }
