@@ -17,9 +17,9 @@ public:
         }
         sort(freq.begin(), freq.end(), comparator);
         string ans;
-        for(auto& [count, ch] : freq){
-            if(count == 0) break;
-            ans.append(count, ch);
+        for(auto&p : freq){
+            if(p.first == 0) break;
+            ans.append(p.first, p.second);
         }
         return ans;
     }
