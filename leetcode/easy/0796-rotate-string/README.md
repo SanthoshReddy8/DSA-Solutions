@@ -45,8 +45,8 @@ No sequence of rotations of `s` can produce `"abced"`. The characters appear in 
 
 **Language:** C++  
 **Runtime:** 0 ms (beats 100.00%)  
-**Memory:** 8 MB (beats 67.78%)  
-**Submitted:** 2026-12-18T06:15:52.406Z  
+**Memory:** 7.8 MB (beats 92.57%)  
+**Submitted:** 2026-12-18T06:18:03.960Z  
 
 ```cpp
 class Solution {
@@ -57,8 +57,8 @@ public:
         if(s == goal) return true;
         for(int i=0;i<n;i++){
             char first = s[0];
-            for(int j = 0; j<n-1;j++){
-                s[j] = s[j+1];
+            for(int j=1;j<n;j++){
+                s[j-1] = s[j];
             }
             s[n-1] = first;
             if(s == goal) return true;
