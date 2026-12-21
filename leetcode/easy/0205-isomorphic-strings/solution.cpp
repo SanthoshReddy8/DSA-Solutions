@@ -1,48 +1,121 @@
 /*
- * Problem: 205. Isomorphic Strings (LeetCode)
- *
- * Intuition (Last-Seen Position Arrays):
- * Two strings are isomorphic if their characters follow the exact same
- * appearance pattern—meaning at every index i, s[i] and t[i] must have most
- * recently appeared at the exact same position in their respective strings.
- *
- * Tracking the last-seen index in two fixed-size ASCII arrays (`m1` for `s`,
- * `m2` for `t`) enforces the one-to-one mapping in both directions at once:
- * - If s[i] was seen before at position p, m1[s[i]] == p. For the forward
- *   mapping to stay consistent, t[i] must also have last appeared at p.
- * - Conversely, if t[i] was already mapped to a different character in s at
- *   position q, m2[t[i]] == q while m1[s[i]] != q, catching reverse collisions
- *   (like "badc" vs "baba") automatically.
- *
- * Storing `i + 1` instead of `i` is essential: both arrays are initialized to
- * `0` to represent "unseen so far." Storing `0` for index 0 would make a
- * character seen at the start indistinguishable from one never seen at all.
- *
- * Approach:
- * 1. Initialize two zero-filled arrays `m1[256]` and `m2[256]` to store the
- *    1-based last-seen position of each ASCII character in s and t.
- * 2. Loop i from 0 to n - 1:
- *    - If m1[s[i]] != m2[t[i]], their patterns diverged, so return false.
- *    - Record the current 1-based position in both arrays:
- *      m1[s[i]] = i + 1 and m2[t[i]] = i + 1.
- * 3. If the loop completes without a mismatch, return true.
- *
- * Complexity:
- * - Time:  O(N), where N is the length of the strings (single linear pass).
- * - Space: O(1), two fixed-size arrays of length 256 regardless of input size.
- */
+INTUITION: Compare Character Occurrence Patterns
+
+Two strings are isomorphic if:
+1. Every character in s always maps to the same character in t.
+2. Two different characters in s cannot map to the same
+   character in t.
+
+Example:
+s = "egg"       s = "foo"
+t = "add"       t = "bar"
+
+e -> a          f -> b
+g -> d          o -> a
+g -> d          o -> r (Invalid)
+
+Result: true    Result: false
+
+KEY OBSERVATION:
+We don't actually need to store character mappings.
+Instead, we can store the LAST SEEN position of each character.
+
+If two characters correspond to each other, they must
+have appeared together at the same previous position.
+
+Example:
+s = "paper" -> Pattern: 1 2 1 3 4
+t = "title" -> Pattern: 1 2 1 3 4
+
+Characters are different, but repetition patterns are identical.
+Therefore, they are isomorphic.
+
+WHY TWO ARRAYS?
+m1 -> Stores last seen position + 1 of characters in s.
+m2 -> Stores last seen position + 1 of characters in t.
+
+Both arrays are initialized with 0 (never visited).
+
+We use 256 slots to represent all possible 8-bit byte values.
+
+WHY CHECK m1[s[i]] != m2[t[i]]?
+- Both are 0 -> Both characters are appearing for the first time.
+- Both are equal -> Both appeared together previously.
+- Different values -> Mapping is inconsistent, return false.
+
+WHY STORE i + 1 INSTEAD OF i?
+Because 0 already represents an unvisited character.
+If we store index 0 directly, we cannot distinguish between
+a never-visited character and one visited at index 0.
+
+DRY RUN 1: s = "egg", t = "add"
+
+i = 0: e, a
+m1['e'] = 0, m2['a'] = 0 -> Equal
+Update both to 1.
+
+i = 1: g, d
+m1['g'] = 0, m2['d'] = 0 -> Equal
+Update both to 2.
+
+i = 2: g, d
+m1['g'] = 2, m2['d'] = 2 -> Equal
+Update both to 3.
+
+Return true.
+
+DRY RUN 2: s = "foo", t = "bar"
+
+i = 0: f, b -> 0 == 0 -> Update both to 1.
+i = 1: o, a -> 0 == 0 -> Update both to 2.
+i = 2: o, r -> 2 != 0 -> Return false.
+
+'o' was previously mapped to 'a', not 'r'.
+
+DRY RUN 3: s = "ab", t = "aa"
+
+i = 0: a, a -> 0 == 0 -> Update both to 1.
+i = 1: b, a -> 0 != 1 -> Return false.
+
+Two different characters cannot map to the same character.
+
+EDGE CASES:
+"abc", "xyz"     -> true
+"paper", "title" -> true
+"aa", "ab"       -> false
+"ab", "aa"       -> false
+"aaa", "bbb"     -> true
+
+REMEMBER:
+Compare previous occurrence -> If different, return false ->
+Otherwise, update both positions with i + 1.
+
+Always compare BEFORE updating.
+
+Time Complexity: O(N)
+Space Complexity: O(1) (Two fixed-size arrays of 256)
+*/
 
 class Solution {
 public:
     bool isIsomorphic(string s, string t) {
+        if(s.size() != t.size()) return false;
+
         int m1[256] = {0}, m2[256] = {0};
         int n = s.size();
-        for (int i = 0; i < n; i++) {
-            if (m1[s[i]] != m2[t[i]]) {
+
+        for(int i = 0; i < n; i++){
+            unsigned char first = s[i];
+            unsigned char second = t[i];
+
+            // Check previous occurrence positions
+            if(m1[first] != m2[second]){
                 return false;
             }
-            m1[s[i]] = i + 1;
-            m2[t[i]] = i + 1;
+
+            // Update last seen positions
+            m1[first] = i + 1;
+            m2[second] = i + 1;
         }
         return true;
     }
