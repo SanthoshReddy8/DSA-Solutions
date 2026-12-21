@@ -1,143 +1,118 @@
 /*
- * Problem: 1903. Largest Odd Number in String
- *
- * Summary:
- * 1. Brute Force (All Substrings)          -> Time: O(N^3) | Space: O(N)    (TLE on large inputs)
- * 2. Better (Left-to-Right Prefix Tracking)-> Time: O(N)   | Space: O(1) aux (always scans full string)
- * 3. Optimal (Right-to-Left + Early Exit)  -> Time: O(N)   | Space: O(1) aux [Active / Your Code]
- *
- * Key Insight:
- * Do NOT use stoi/stoll — num can have up to 10^5 digits and will overflow.
- * Checking only (ch - '0') % 2 == 1 determines oddness in O(1) with no overflow.
- */
+INTUITION: Greedy Approach - Find the Rightmost Odd Digit
 
+A number is odd if its LAST digit is odd (1,3,5,7,9).
+The remaining digits do not affect whether it is odd or even.
 
-/*
- * Approach 1 (Brute Force): Check Every Substring
- *
- * Intuition:
- * Try every possible substring num[i..j]. Whenever it ends in an odd digit,
- * strip any leading zeros and compare it numerically against the best answer
- * found so far (more digits always means larger; equal length breaks ties
- * lexicographically).
- *
- * Approach:
- * 1. Initialize best = "".
- * 2. Loop over all pairs (i, j) with 0 <= i <= j < n.
- * 3. If num[j] is odd:
- *    - Skip any leading zeros starting from i.
- *    - Extract cand = num.substr(start, j - start + 1).
- *    - Update best if cand has more digits, or same length and cand > best.
- * 4. Return best.
- *
- * Complexity:
- * - Time:  O(N^3), O(N^2) substring pairs with O(N) substr/comparison per pair.
- * - Space: O(N), auxiliary space for cand and best strings.
- */
-class Solution_Brute {
-public:
-    string largestOddNumber(string num) {
-        int n = num.size();
-        string best = "";
+Example:
+1234 -> Even
+1235 -> Odd
+2467 -> Odd
 
-        for (int i = 0; i < n; i++) {
-            for (int j = i; j < n; j++) {
-                if ((num[j] - '0') % 2 == 1) {
-                    int start = i;
-                    while (start < j && num[start] == '0') start++;
-                    string cand = num.substr(start, j - start + 1);
-                    if (cand.size() > best.size() ||
-                        (cand.size() == best.size() && cand > best)) {
-                        best = cand;
-                    }
-                }
-            }
-        }
-        return best;
-    }
-};
+KEY OBSERVATION:
+To obtain the largest possible odd number, we want to
+retain as many digits as possible while ensuring that
+the last digit is odd.
 
+Therefore, traverse the string from RIGHT to LEFT
+and find the first odd digit.
 
-/*
- * Approach 2 (Better): Left-to-Right Prefix Scan
- *
- * Intuition:
- * We never need to consider starting indices i > 0 (ignoring leading zeros),
- * because keeping more leading digits always produces a strictly larger number.
- * Scanning left to right and recording the latest odd digit's index avoids the
- * inner loop of Brute Force (and storing idx instead of calling substr inside
- * the loop avoids O(N^2) copying).
- *
- * Approach:
- * 1. Initialize idx = -1.
- * 2. Scan i from 0 to n - 1; whenever num[i] is odd, update idx = i.
- * 3. If idx == -1, no odd digit exists, so return "".
- * 4. Skip any leading zeros before idx (defensive check), then return the
- *    substring from start to idx.
- *
- * Complexity:
- * - Time:  O(N), always scans all N characters once + one substr copy.
- * - Space: O(1) auxiliary space (excluding the returned substring).
- */
-class Solution_Better {
-public:
-    string largestOddNumber(string num) {
-        int idx = -1;
-        for (int i = 0; i < (int)num.size(); i++) {
-            if ((num[i] - '0') % 2 == 1) {
-                idx = i;
-            }
-        }
-        if (idx == -1) return "";
+WHY RIGHT TO LEFT?
+Example: num = "97524"
 
-        int start = 0;
-        while (start < idx && num[start] == '0') start++;
-        return num.substr(start, idx - start + 1);
-    }
-};
+Possible odd prefixes:
+"9"   -> Odd
+"97"  -> Odd
+"975" -> Odd
 
+Clearly, 975 > 97 > 9.
 
-/*
- * Approach 3 (Optimal / Active): Right-to-Left Scan with Early Exit (Your Original Solution)
- *
- * Intuition:
- * A number is odd if and only if its last digit is odd. To get the largest
- * possible odd substring, we want the longest prefix ending at the rightmost
- * odd digit. Scanning from right to left lets us stop immediately at the first
- * odd digit we encounter.
- *
- * Approach:
- * 1. Traverse the string from right to left to find the index (idx) of the
- *    first odd digit, then break immediately.
- * 2. If no odd digit exists, return "".
- * 3. Skip any leading zeros before idx (defensive check), then return the
- *    substring from the first non-zero digit up to idx.
- *
- * Tips:
- * - LeetCode 1903 guarantees no leading zeros, so you can return
- *   `num.substr(0, i + 1)` directly inside the loop.
- * - Using `num.resize(idx + 1)` modifies num in-place if mutating the input
- *   is acceptable (avoids the substr copy).
- *
- * Complexity:
- * - Time:  O(N) worst case; O(1) search when the last digit is odd (early exit)
- *          + O(idx) for the substr copy.
- * - Space: O(1) auxiliary space (excluding the returned substring).
- */
+Even though 9 is the largest odd digit, choosing the
+rightmost odd digit (5) gives the largest odd number.
+
+STEP 1: Find the rightmost odd digit.
+- Traverse from right to left.
+- Convert character to integer using num[i] - '0'.
+- Store its index in idx and break.
+
+STEP 2: Check if an odd digit exists.
+- If idx == -1, all digits are even.
+- No odd number can be formed, so return "".
+
+STEP 3: Remove leading zeros.
+- Traverse from the beginning until a non-zero digit.
+- Only remove leading zeros, not zeros in between.
+
+STEP 4: Extract the required substring.
+- substr(starting_index, length)
+- Length = ending_index - starting_index + 1.
+
+DRY RUN 1: num = "000123456"
+
+Index:  0 1 2 3 4 5 6 7 8
+Digits: 0 0 0 1 2 3 4 5 6
+              ^       ^
+              i       idx
+
+Right to left:
+6 -> Even, skip
+5 -> Odd, idx = 7, break
+
+Left to right:
+Skip leading zeros -> i = 3
+
+num.substr(3, 7-3+1)
+num.substr(3, 5) -> "12345"
+
+DRY RUN 2: num = "4206"
+
+6 -> Even
+0 -> Even
+2 -> Even
+4 -> Even
+
+idx = -1 -> return ""
+
+EDGE CASES:
+"35427"  -> "35427" (Already odd)
+"52"     -> "5"
+"00050"  -> "5"
+"1002"   -> "1"
+"2468"   -> "" (All even)
+"7"      -> "7" (Single odd digit)
+
+REMEMBER:
+Rightmost odd digit -> Remove trailing even digits ->
+Skip leading zeros -> Return substring.
+
+No need to convert the entire string into an integer,
+which also avoids integer overflow for large numbers.
+
+Time Complexity: O(N)
+Auxiliary Space: O(1), excluding the returned string.
+*/
+
 class Solution {
 public:
     string largestOddNumber(string num) {
         int idx = -1;
-        int i;
-        for (i = num.size() - 1; i >= 0; i--) {
-            if ((num[i] - '0') % 2 == 1) {
-                idx = i;
+        int length = num.size();
+
+        for(int pos = length - 1; pos >= 0; pos--){
+            if((num[pos] - '0') % 2 == 1){
+                idx = pos;
                 break;
             }
         }
-        if (idx == -1) return "";
-        i = 0;
-        while (i < idx && num[i] == '0') i++;
-        return num.substr(i, idx - i + 1);
+
+        if(idx == -1) return "";
+
+        int start = 0;
+
+        while(start < idx && num[start] == '0'){
+            start++;
+        }
+
+        return num.substr(start, idx - start + 1);
     }
 };
