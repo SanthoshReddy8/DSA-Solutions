@@ -60,37 +60,83 @@ Explanation: The original array was [11,13,15,17] and it was rotated 4 times.
 
 **Language:** C++  
 **Runtime:** 0 ms (beats 100.00%)  
-**Memory:** 13.9 MB (beats 97.83%)  
-**Submitted:** 2026-12-18T09:25:02.973Z  
+**Memory:** 14.1 MB (beats 58.39%)  
+**Submitted:** 2026-12-21T12:57:37.394Z  
 
 ```cpp
 /*
- * Problem: Find Minimum in Rotated Sorted Array (LeetCode 153)
- *
- * Intuition:
- * - At every step of binary search, at least ONE half (`[low..mid]` or
- *   `[mid..high]`) is guaranteed to be completely sorted.
- * - The smallest element in a sorted half is always its leftmost element:
- *   - If left half `[low..mid]` is sorted, its minimum is `nums[low]`.
- *   - If right half `[mid..high]` is sorted, its minimum is `nums[mid]`.
- * - So we record that sorted half's minimum into `ans`, then completely
- *   discard that sorted half and search the other half for an even smaller value.
- *
- * Approach:
- * 1. Initialize `low = 0`, `high = n - 1`, `ans = INT_MAX`.
- * 2. Compute `mid = low + (high - low) / 2`.
- * 3. If left half `[low..mid]` is sorted (`nums[low] <= nums[mid]`):
- *    - Update `ans = min(ans, nums[low])`.
- *    - Discard left half: `low = mid + 1`.
- * 4. Else right half `[mid..high]` is sorted:
- *    - Update `ans = min(ans, nums[mid])`.
- *    - Discard right half: `high = mid - 1`.
- * 5. Return `ans`.
- *
- * Complexity:
- * - Time:  O(log n) [halves the search space on every iteration]
- * - Space: O(1)     [only a few integer variables used]
- */
+INTUITION: Binary Search on a Rotated Sorted Array
+
+A rotated sorted array with distinct elements has at most
+one point where the increasing order breaks.
+
+Example:
+Original: [0,1,2,3,4,5,6,7]
+Rotated:  [6,7,0,1,2,3,4,5]
+              ^
+           Minimum
+
+KEY OBSERVATION:
+At least one half of the array will always be sorted.
+The minimum element of a sorted half is its FIRST element.
+
+So, instead of searching inside the sorted half:
+1. Identify which half is sorted.
+2. Store its minimum in ans.
+3. Eliminate that half and search the remaining half.
+
+CASE 1: nums[low] <= nums[mid]
+- Left half [low..mid] is sorted.
+- Its minimum is nums[low].
+- Update ans = min(ans, nums[low]).
+- Search right -> low = mid + 1.
+
+CASE 2: nums[low] > nums[mid]
+- Left half is unsorted, so right half must be sorted.
+- Its minimum is nums[mid].
+- Update ans = min(ans, nums[mid]).
+- Search left -> high = mid - 1.
+
+WHY CAN WE DISCARD MID?
+Because we have already considered the minimum of the
+entire sorted half before eliminating it.
+
+DRY RUN 1: nums = [6,7,0,1,2,3,4,5]
+
+low = 0, high = 7, mid = 3
+6 > 1 -> Right sorted [1,2,3,4,5]
+ans = 1, high = 2
+
+low = 0, high = 2, mid = 1
+6 <= 7 -> Left sorted [6,7]
+ans = min(1,6) = 1, low = 2
+
+low = 2, high = 2, mid = 2
+0 <= 0 -> Left sorted [0]
+ans = min(1,0) = 0, low = 3
+
+low > high -> return 0
+
+DRY RUN 2: nums = [4,5,6,7,0,1,2]
+
+mid = 3 -> Left sorted  -> ans = 4, low = 4
+mid = 5 -> Left sorted  -> ans = 0, low = 6
+mid = 6 -> Left sorted  -> ans = 0, low = 7
+
+Return 0.
+
+EDGE CASES:
+[1,2,3,4,5] -> 1 (Already sorted)
+[2,3,4,5,1] -> 1 (Minimum at last)
+[7]         -> 7 (Single element)
+
+REMEMBER:
+Identify sorted half -> Pick its first element ->
+Update answer -> Eliminate sorted half.
+
+Time Complexity: O(log N)
+Space Complexity: O(1)
+*/
 
 class Solution {
 public:
@@ -101,15 +147,15 @@ public:
         while(low <= high){
             int mid = low + (high - low) / 2;
 
-            // Case 1: Left half [low..mid] is sorted
+            // Left half is sorted
             if(nums[low] <= nums[mid]){
-                ans = min(ans, nums[low]); // Smallest in left half is nums[low]
-                low = mid + 1;             // Discard left half and search right
+                ans = min(ans, nums[low]);
+                low = mid + 1;
             }
-            // Case 2: Right half [mid..high] is sorted
+            // Right half is sorted
             else{
-                ans = min(ans, nums[mid]); // Smallest in right half is nums[mid]
-                high = mid - 1;            // Discard right half and search left
+                ans = min(ans, nums[mid]);
+                high = mid - 1;
             }
         }
         return ans;
