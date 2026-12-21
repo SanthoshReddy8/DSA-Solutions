@@ -1,50 +1,126 @@
 /*
- * Problem: 242. Valid Anagram (LeetCode)
- *
- * Intuition (Frequency Balance Array):
- * Two strings are anagrams if they contain the exact same characters with the
- * exact same frequencies, regardless of order.
- *
- * If their lengths differ, they cannot be anagrams. Once we know both strings
- * have the same length, we don't need two separate frequency arrays (one for
- * `s` and one for `t`) or sorting. A single fixed-size array of 26 counters
- * tracks the net balance for each lowercase English letter ('a'–'z'):
- * - Increment the bucket for each character seen in `s`.
- * - Decrement the bucket for each character seen in `t`.
- *
- * If `s` and `t` are true anagrams, every increment is matched by an equal
- * decrement, leaving all 26 counters at exactly 0. Any non-zero entry means
- * at least one character appeared more often in one string than the other.
- *
- * Approach:
- * 1. If `s.size() != t.size()`, immediately return `false`.
- * 2. Initialize a zero-filled array `freq[26]` to track character counts.
- * 3. Loop `i` from 0 to `s.size() - 1`:
- *    - Increment `freq[s[i] - 'a']`.
- *    - Decrement `freq[t[i] - 'a']`.
- * 4. Iterate through every `count` in `freq`:
- *    - If any `count != 0`, return `false`.
- * 5. Return `true`.
- *
- * Complexity:
- * - Time:  O(N), where N is the length of the strings (one linear pass over
- *          both strings plus a constant 26-element scan).
- * - Space: O(1) auxiliary space (fixed-size array of 26 integers regardless
- *          of input size).
- */
+INTUITION: Frequency Cancellation Technique
+
+Two strings are anagrams if they contain exactly the
+same characters with the same frequencies, irrespective
+of their order.
+
+Example:
+s = "listen"
+t = "silent"
+
+Both contain the same characters with equal frequencies.
+Therefore, they are anagrams.
+
+BRUTE FORCE:
+Sort both strings and compare them.
+Time Complexity: O(N log N)
+
+OPTIMAL APPROACH:
+Instead of sorting, use a frequency array of size 26
+because the input contains only lowercase English letters.
+
+KEY OBSERVATION:
+If both strings have the same character frequencies,
+adding frequencies of s and subtracting frequencies
+of t should cancel everything out.
+
+For every character:
+freq[character] = frequency in s - frequency in t
+
+freq = 0 -> Equal occurrences in both strings.
+freq > 0 -> Extra occurrences in s.
+freq < 0 -> Extra occurrences in t.
+
+WHY s[i] - 'a'?
+To convert characters into array indices.
+
+'a' - 'a' = 0
+'b' - 'a' = 1
+'c' - 'a' = 2
+...
+'z' - 'a' = 25
+
+STEP 1: Check lengths.
+- Anagrams must have equal lengths.
+- If lengths differ, return false.
+
+STEP 2: Traverse both strings simultaneously.
+- Increment frequency for characters in s.
+- Decrement frequency for characters in t.
+
+STEP 3: Traverse the frequency array.
+- If any frequency is non-zero, return false.
+- Otherwise, return true.
+
+DRY RUN 1: s = "abc", t = "bca"
+
+Initially:
+Character:  a   b   c
+Frequency:  0   0   0
+
+i = 0: Add 'a', Remove 'b'
+Frequency:  1  -1   0
+
+i = 1: Add 'b', Remove 'c'
+Frequency:  1   0  -1
+
+i = 2: Add 'c', Remove 'a'
+Frequency:  0   0   0
+
+All frequencies cancelled out.
+Return true.
+
+DRY RUN 2: s = "aab", t = "abb"
+
+Character:  a   b
+Initially:  0   0
+
+i = 0: Add 'a', Remove 'a' -> 0   0
+i = 1: Add 'a', Remove 'b' -> 1  -1
+i = 2: Add 'b', Remove 'b' -> 1  -1
+
+'a' occurs one extra time in s.
+'b' occurs one extra time in t.
+
+Return false.
+
+WHY NOT RETURN FALSE IMMEDIATELY FOR NEGATIVE FREQUENCY?
+Because a character may appear later in the first string
+and cancel out the negative frequency (see Dry Run 1).
+
+EDGE CASES:
+"listen", "silent" -> true
+"rat", "car"       -> false
+"aab", "aba"       -> true
+"aab", "abb"       -> false
+"abc", "abcd"      -> false
+"", ""             -> true
+
+REMEMBER:
+Increment for first string -> Decrement for second string
+-> Check whether all frequencies become zero.
+
+Time Complexity: O(N + 26) = O(N)
+Auxiliary Space: O(26) = O(1)
+*/
 
 class Solution {
 public:
     bool isAnagram(string s, string t) {
-        if (s.size() != t.size()) return false;
+        if(s.size() != t.size()) return false;
+
         int freq[26] = {0};
-        for (int i = 0; i < s.size(); i++) {
+
+        for(int i = 0; i < s.size(); i++){
             freq[s[i] - 'a']++;
             freq[t[i] - 'a']--;
         }
-        for (int count : freq) {
-            if (count != 0) return false;
+
+        for(int count : freq){
+            if(count != 0) return false;
         }
+
         return true;
     }
 };
