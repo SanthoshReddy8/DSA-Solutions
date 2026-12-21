@@ -1,17 +1,84 @@
+/*
+INTUITION: Binary Search on the Slope
+
+Imagine the array as a range of mountains.
+Our goal is to find ANY peak, not necessarily the highest peak.
+
+A peak is an element greater than both its neighbours.
+Assume elements outside the array are -infinity.
+The problem guarantees that adjacent elements are unequal.
+
+KEY OBSERVATION:
+Instead of checking whether mid is a peak, check the direction
+in which we are moving uphill.
+
+Case 1: nums[mid] < nums[mid + 1]
+        We are on an increasing slope.
+        A peak must exist on the right side because either:
+        - The array keeps increasing until the last element.
+        - It eventually decreases, forming a peak.
+        So, low = mid + 1.
+
+Case 2: nums[mid] > nums[mid + 1]
+        We are on a decreasing slope.
+        A peak must exist on the left side, including mid.
+        Mid itself could be the peak, so we cannot discard it.
+        So, high = mid (NOT mid - 1).
+
+WHY while(low < high)?
+- We keep shrinking the search space until one element remains.
+- That remaining element is guaranteed to be a peak.
+- It also ensures mid + 1 is always within bounds.
+
+EXAMPLE 1: nums = [1, 2, 3, 1]
+
+low = 0, high = 3
+mid = 1 -> 2 < 3 -> increasing -> low = 2
+
+low = 2, high = 3
+mid = 2 -> 3 > 1 -> decreasing -> high = 2
+
+low == high -> return 2 (peak value = 3)
+
+EXAMPLE 2: nums = [1, 9, 2, 4, 3]
+
+mid = 2 -> 2 < 4 -> low = 3
+mid = 3 -> 4 > 3 -> high = 3
+
+Return index 3 (value = 4).
+Even though 9 is greater, 4 is also a valid peak.
+
+EDGE CASES:
+[1, 2, 3, 4] -> return 3 (last element)
+[4, 3, 2, 1] -> return 0 (first element)
+[7]          -> return 0 (only element)
+
+REMEMBER:
+Go uphill, and you will eventually find a peak.
+Increasing -> discard mid.
+Decreasing -> keep mid.
+
+Time Complexity: O(log N)
+Space Complexity: O(1)
+*/
+
 class Solution {
 public:
     int findPeakElement(vector<int>& nums) {
         int n = nums.size();
-        int low = 0, high = n-1;
+        int low = 0, high = n - 1;
+
         while(low < high){
-            int mid = low + (high - low)/2;
-            if(nums[mid]>nums[mid+1]){
-                high = mid;
-            }
-            else{
+            int mid = low + (high - low) / 2;
+
+            if(nums[mid] < nums[mid + 1]){
                 low = mid + 1;
             }
+            else{
+                high = mid;
+            }
         }
+
         return low;
     }
 };
