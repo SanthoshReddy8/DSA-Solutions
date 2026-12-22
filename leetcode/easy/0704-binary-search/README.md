@@ -43,8 +43,8 @@ Explanation: 2 does not exist in nums so return -1
 
 **Language:** C++  
 **Runtime:** 0 ms (beats 100.00%)  
-**Memory:** 31 MB (beats 96.23%)  
-**Submitted:** 2026-12-18T06:36:06.969Z  
+**Memory:** 31.4 MB (beats 17.04%)  
+**Submitted:** 2026-12-22T23:29:02.794Z  
 
 ```cpp
 class Solution {
@@ -54,15 +54,9 @@ public:
         int low = 0, high = n-1;
         while(low <= high){
             int mid = low + (high - low)/2;
-            if(nums[mid] < target){
-                low = mid + 1;
-            }
-            else if(nums[mid] == target){
-                return mid;
-            }
-            else{
-                high = mid - 1;
-            }
+            if(nums[mid] == target) return mid;
+            else if(nums[mid] < target) low = mid + 1;
+            else high = mid - 1;
         }
         return -1;
     }
