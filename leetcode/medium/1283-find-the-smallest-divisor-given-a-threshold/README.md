@@ -43,14 +43,16 @@ Output: 44
 ## Solution
 
 **Language:** C++  
-**Runtime:** 7 ms (beats 54.96%)  
-**Memory:** 26.2 MB (beats 17.48%)  
-**Submitted:** 2026-12-24T01:29:24.029Z  
+**Runtime:** 3 ms (beats 99.64%)  
+**Memory:** 25.9 MB (beats 77.98%)  
+**Submitted:** 2026-12-24T01:31:51.509Z  
 
 ```cpp
 class Solution {
 public:
     int smallestDivisor(vector<int>& nums, int threshold) {
+        int n = nums.size();
+        if(n>threshold) return -1;
         int low = 1, high = *max_element(nums.begin(), nums.end());
         while(low<=high){
             int mid = low + (high - low)/2;
