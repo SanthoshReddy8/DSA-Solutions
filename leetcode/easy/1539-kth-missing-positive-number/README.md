@@ -49,23 +49,26 @@ Could you solve this problem in less than O(n) complexity?
 
 **Language:** C++  
 **Runtime:** 0 ms (beats 100.00%)  
-**Memory:** 13.3 MB (beats 39.28%)  
-**Submitted:** 2026-12-25T08:48:14.804Z  
+**Memory:** 13.2 MB (beats 74.25%)  
+**Submitted:** 2026-12-26T06:29:50.786Z  
 
 ```cpp
 class Solution {
 public:
     int findKthPositive(vector<int>& arr, int k) {
         int n = arr.size();
-        for(int i=0;i<n;i++){
-            if(arr[i] <= k){
-                k++;
+        int low = 0, high = n-1;
+        while(low <= high){
+            int mid = low + (high - low) / 2;
+            int missing = arr[mid] - (mid + 1);
+            if(missing < k){
+                low = mid + 1;
             }
             else{
-                break;
+                high = mid - 1;
             }
         }
-        return k;
+        return low + k;
     }
 };
 ```
