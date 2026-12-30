@@ -22,9 +22,9 @@ Explanation: Combined sorted array is [1, 4, 5, 7, 8, 10, 11, 12, 15, 17]. The 6
 ## Solution
 
 **Language:** C++  
-**Runtime:** 0 s  
+**Runtime:** N/A  
 **Memory:** N/A  
-**Submitted:** 2026-12-30T13:12:58.251Z  
+**Submitted:** 2026-12-30T13:14:55.784Z  
 
 ```cpp
 class Solution {
@@ -36,28 +36,20 @@ class Solution {
         vector<int>ans;
         while(i<m && j<n){
             if(a[i] <= b[j]){
-                if(ans.empty() || ans.back() != a[i]){
-                    ans.push_back(a[i]);
-                }
+                ans.push_back(a[i]);
                 i++;
             }
             else{
-                if(ans.empty() || ans.back() != b[j]){
-                    ans.push_back(b[j]);
-                }
+                ans.push_back(b[j]);
                 j++;
             }
         }
         while(i<m){
-            if(ans.empty() || ans.back() != a[i]){
-                ans.push_back(a[i]);
-            }
+            ans.push_back(a[i]);
             i++;
         }
         while(j<n){
-             if(ans.empty() || ans.back() != b[j]){
-                ans.push_back(b[j]);
-            }
+            ans.push_back(b[j]);
             j++;
         }
         return ans[k-1];
