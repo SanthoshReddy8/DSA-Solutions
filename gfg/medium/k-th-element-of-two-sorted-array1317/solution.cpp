@@ -31,6 +31,6 @@ class Solution {
             }
             j++;
         }
-        return ans.front() + k;
+        return ans[k-1];
     }
 };
