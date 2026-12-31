@@ -6,7 +6,7 @@
 
 # Aggressive Cows
 Moderate
-0/80
+80/80
 Average time to solve is 30m
 Contributed by
 Pankaj
@@ -32,46 +32,39 @@ Explanation: The maximum possible minimum distance will be 2 when 2 cows are pla
 
 ```
 Detailed explanation (Input/output format, Notes, Images)
-##### Sample Input 1 :
-```
+ **Sample Input 1 :** ```
 6 4
 0 3 4 7 10 9
 
 ```
 
-##### Sample Output 1 :
-```
+ **Sample Output 1 :** ```
 3
 
 ```
 
-##### Explanation to Sample Input 1 :
-```
+ **Explanation to Sample Input 1 :** ```
 The maximum possible minimum distance between any two cows will be 3 when 4 cows are placed at positions {0, 3, 7, 10}. Here distance between cows are 3, 4 and 3 respectively.
 
 ```
 
-##### Sample Input 2 :
-```
+ **Sample Input 2 :** ```
 5 2
 4 2 1 3 6
 
 ```
 
-##### Sample Output 2 :
-```
+ **Sample Output 2 :** ```
 5
 
 ```
 
-##### Expected time complexity:
-```
+ **Expected time complexity:** ```
 Can you solve this in O(n * log(n)) time complexity?
 
 ```
 
-##### Constraints :
-```
+ **Constraints :** ```
 2 <= 'n' <= 10 ^ 5
 2 <= 'k' <= n
 0 <= 'arr[i]' <= 10 ^ 9
@@ -84,7 +77,7 @@ Time Limit: 1 sec.
 **Language:** C++  
 **Runtime:** N/A  
 **Memory:** N/A  
-**Submitted:** 2026-12-31T06:22:12.367Z  
+**Submitted:** 2026-12-31T06:39:43.141Z  
 
 ```cpp
 int aggressiveCows(vector<int> &stalls, int k)
@@ -110,4 +103,4 @@ int aggressiveCows(vector<int> &stalls, int k)
 
 ---
 
-[View on Coding Ninjas](https://www.naukri.com/code360/problems/aggressive-cows_1082559?leftPanelTabValue=SUBMISSION)
+[View on Coding Ninjas](https://www.naukri.com/code360/problems/aggressive-cows_1082559?interviewProblemRedirection=true&difficulty%5B%5D=Medium&source=naukri&medium=desktop&campaign=coding_problem_experiment&leftPanelTabValue=SUBMISSION)
