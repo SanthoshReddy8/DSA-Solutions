@@ -1,89 +1,83 @@
-# Longest Subarray With Sum K
+# Longest Subarray With Sum K.
 
 ![Difficulty](https://img.shields.io/badge/Difficulty-Easy-green)
 
 ## Problem
 
-# Longest Subarray With Sum K
+# Longest Subarray With Sum K.
 Easy
-36/40
-Average time to solve is 20m
+0/40
+Average time to solve is 30m
 Contributed by
-Prashant
-1084 upvotes
+Amit
+29 upvotes
 Asked in companies
 ## Problem statement
 Send feedback
 
-You are given an array ***'a'** *of size ***'n'*** and an integer ***'k'** *.
+Ninja and his friend are playing a game of subarrays. They have an array ‘NUMS’ of length ‘N’. Ninja’s friend gives him an arbitrary integer ‘K’ and asks him to find the length of the longest subarray in which the sum of elements is equal to ‘K’.
 
-Find the length of the longest subarray of 'a' whose sum is equal to 'k'.
+Ninjas asks for your help to win this game. Find the length of the longest subarray in which the sum of elements is equal to ‘K’.
 
- **Example :** ```
-Input: ‘n’ = 7 ‘k’ = 3
-‘a’ = [1, 2, 3, 1, 1, 1, 1]
+If there is no subarray whose sum is ‘K’ then you should return 0.
 
-Output: 3
+ **Example:** ```
+Input: ‘N’ = 5, ‘K’ = 4, ‘NUMS’ = [ 1, 2, 1, 0, 1 ]
 
-Explanation: Subarrays whose sum = ‘3’ are:
+Output: 4
 
-[1, 2], [3], [1, 1, 1] and [1, 1, 1]
-
-Here, the length of the longest subarray is 3, which is our final answer.
+There are two subarrays with sum = 4, [1, 2, 1] and [2, 1, 0, 1]. Hence the length of the longest subarray with sum = 4 is 4.
 
 ```
 Detailed explanation (Input/output format, Notes, Images)
- **Sample Input 1 :** ```
-7 3
-1 2 3 1 1 1 1
+ **Constraints :** ```
+1 <= T <= 10
+1 <= N <= 10^5
+-10^6 <= NUMS[ i ] <= 10^6
+-10^6 <= K <= 10^6
+
+Sum of N Over all the Test cases <= 10^5
+
+Time Limit: 1 sec
 
 ```
+##### Sample Input 1 :
+```
+2
+3 5
+2 3 5
+3 1
+-1 1 1
 
- **Sample Output 1 :** ```
+```
+##### Sample Output 1 :
+```
+2
 3
 
 ```
+##### Explanation Of Sample Input 1 :
+```
+For the first case:
+There are two subarrays with sum = 5, [2, 3] and [5]. Hence the length of the longest subarray is 2.
 
- **Explanation Of Sample Input 1 :** ```
-Subarrays whose sum = ‘3’ are:
-[1, 2], [3], [1, 1, 1] and [1, 1, 1]
-Here, the length of the longest subarray is 3, which is our final answer.
+For the second case:
+Longest subarray with sum = 1 is [1, -1, 1].
 
 ```
-
- **Sample Input 2 :** ```
-4 2
-1 2 1 3
+##### Sample Input 2 :
+```
+2
+3 4
+1 1 1
+3 2
+-50 0 52
 
 ```
-
- **Sample Output 2 :** ```
-1
-
+##### Sample Output 2 :
 ```
-
- **Sample Input 3 :** ```
-5 2
-2 2 4 1 2 
-
-```
-
- **Sample Output 3 :** ```
-1
-
-```
-
- **Expected time complexity :** ```
-The expected time complexity is O(n).
-
-```
-
- **Constraints :** ```
-1 <= 'n' <= 5 * 10 ^ 6
-1 <= 'k' <= 10^18
-0 <= 'a[i]' <= 10 ^ 9
-
-Time Limit: 1-second
+0 
+3
 
 ```
 
@@ -92,31 +86,36 @@ Time Limit: 1-second
 **Language:** C++  
 **Runtime:** N/A  
 **Memory:** N/A  
-**Submitted:** 2026-12-31T07:00:17.000Z  
+**Submitted:** 2026-12-31T07:01:13.168Z  
 
 ```cpp
-int longestSubarrayWithSumK(vector<int> a, long long k) {
+#include <bits/stdc++.h> 
+int getLongestSubarray(vector<int>& nums, int k){
     // Write your code here
-    int n = a.size();
-    int left = 0;
-    int right = 0;
-    int maxlen = 0;
-    long long sum = 0;
-    while(right<n){
-        sum+=a[right];
-        while(left<=right && sum>k){
-            sum-=a[left];
-            left++;
+    int n = nums.size();
+        int maxLen = 0;
+        vector<int>prefixSum(n,0);
+        prefixSum[0] = nums[0];
+        for(int i=1;i<n;i++){
+            prefixSum[i] = prefixSum[i-1] + nums[i];
         }
-        if(sum == k){
-            maxlen = max(maxlen,right-left+1);
+        unordered_map<int,int>mp;
+        for(int j=0;j<n;j++){
+            if(prefixSum[j] == k){
+                maxLen = max(maxLen, j + 1);
+            }
+            int val = prefixSum[j] - k;
+            if(mp.find(val) != mp.end()){
+                maxLen = max(maxLen, j-mp[val]);
+            }
+            if(mp.find(prefixSum[j]) == mp.end()){
+                mp[prefixSum[j]] = j;
+            }
         }
-        right++;
-    }
-    return maxlen;
+        return maxLen;
 }
 ```
 
 ---
 
-[View on Coding Ninjas](https://www.naukri.com/code360/problems/longest-subarray-with-sum-k_6682399?leftPanelTabValue=SUBMISSION)
+[View on Coding Ninjas](https://www.naukri.com/code360/problems/longest-subarray-with-sum-k_10870953?leftPanelTabValue=SUBMISSION)
