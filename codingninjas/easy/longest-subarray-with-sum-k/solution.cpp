@@ -1,20 +1,25 @@
-int longestSubarrayWithSumK(vector<int> a, long long k) {
+#include <bits/stdc++.h> 
+int getLongestSubarray(vector<int>& nums, int k){
     // Write your code here
-    int n = a.size();
-    int left = 0;
-    int right = 0;
-    int maxlen = 0;
-    long long sum = 0;
-    while(right<n){
-        sum+=a[right];
-        while(left<=right && sum>k){
-            sum-=a[left];
-            left++;
+    int n = nums.size();
+        int maxLen = 0;
+        vector<int>prefixSum(n,0);
+        prefixSum[0] = nums[0];
+        for(int i=1;i<n;i++){
+            prefixSum[i] = prefixSum[i-1] + nums[i];
         }
-        if(sum == k){
-            maxlen = max(maxlen,right-left+1);
+        unordered_map<int,int>mp;
+        for(int j=0;j<n;j++){
+            if(prefixSum[j] == k){
+                maxLen = max(maxLen, j + 1);
+            }
+            int val = prefixSum[j] - k;
+            if(mp.find(val) != mp.end()){
+                maxLen = max(maxLen, j-mp[val]);
+            }
+            if(mp.find(prefixSum[j]) == mp.end()){
+                mp[prefixSum[j]] = j;
+            }
         }
-        right++;
-    }
-    return maxlen;
+        return maxLen;
 }
