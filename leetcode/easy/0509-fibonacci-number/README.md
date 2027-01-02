@@ -54,16 +54,15 @@ Explanation: F(4) = F(3) + F(2) = 2 + 1 = 3.
 ## Solution
 
 **Language:** C++  
-**Runtime:** 11 ms (beats 41.11%)  
-**Memory:** 7.9 MB (beats 20.88%)  
-**Submitted:** 2027-01-02T10:59:46.943Z  
+**Runtime:** 12 ms (beats 32.94%)  
+**Memory:** 7.7 MB (beats 45.32%)  
+**Submitted:** 2027-01-02T11:00:44.610Z  
 
 ```cpp
 class Solution {
 public:
     int fib(int n) {
-        if(n==0) return 0;
-        if(n==1) return 1;
+        if(n==0 || n==1) return n;
         return fib(n-1) + fib(n-2);
     }
 };
