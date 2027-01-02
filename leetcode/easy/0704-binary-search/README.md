@@ -43,22 +43,29 @@ Explanation: 2 does not exist in nums so return -1
 
 **Language:** C++  
 **Runtime:** 0 ms (beats 100.00%)  
-**Memory:** 31.4 MB (beats 17.04%)  
-**Submitted:** 2026-12-22T23:29:02.794Z  
+**Memory:** 31.2 MB (beats 50.21%)  
+**Submitted:** 2027-01-02T11:34:41.146Z  
 
 ```cpp
 class Solution {
 public:
-    int search(vector<int>& nums, int target) {
-        int n = nums.size();
-        int low = 0, high = n-1;
-        while(low <= high){
-            int mid = low + (high - low)/2;
-            if(nums[mid] == target) return mid;
-            else if(nums[mid] < target) low = mid + 1;
-            else high = mid - 1;
+    int binarySearch(vector<int>& nums, int target, int low, int high){
+        if(low <= high){
+            int mid = low + (high - low) / 2;
+            if(nums[mid] == target){
+                return mid;
+            }
+            else if(nums[mid] < target){
+                return binarySearch(nums, target, mid + 1, high);
+            }
+            else{
+                return binarySearch(nums, target, low, mid - 1);
+            }
         }
         return -1;
+    }
+    int search(vector<int>& nums, int target) {
+        return binarySearch(nums, target, 0, nums.size() - 1);
     }
 };
 ```
